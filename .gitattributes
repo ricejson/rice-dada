@@ -1,0 +1,3 @@
+# Normalize repository text while keeping Windows launcher checkout compatible.
+* text=auto eol=lf
+*.cmd text eol=crlf

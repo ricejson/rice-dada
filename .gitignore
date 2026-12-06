@@ -1,34 +1,80 @@
-# If you prefer the allow list template instead of the deny list, see community template:
-# https://github.com/github/gitignore/blob/main/community/Golang/Go.AllowList.gitignore
-#
-# Binaries for programs and plugins
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
+# Operating systems
+.DS_Store
+Thumbs.db
+Desktop.ini
 
-# Test binary, built with `go test -c`
-*.test
+# Editors and local project settings
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+*.swp
+*.swo
+*~
 
-# Code coverage profiles and other test artifacts
-*.out
-coverage.html
-coverage.txt
-coverage.xml
-*.coverprofile
-profile.cov
+# Java build output, Maven cache and JVM diagnostics
+target/
+.classpath
+.project
+.settings/
+.factorypath
+*.class
+*.jar
+*.war
+*.ear
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+.flattened-pom.xml
+*.hprof
+hs_err_pid*
+replay_pid*
 
-# Dependency directories (remove the comment below to include it)
-# vendor/
+# Runtime data and logs
+/backend/data/
+/logs/
+/backend/logs/
+/frontend/logs/
+*.log
+*.log.*
+*.pid
+*.pid.lock
+*.mv.db
+*.trace.db
+*.lock.db
 
-# Go workspace file
-go.work
-go.work.sum
+# Frontend dependencies, build output and caches
+node_modules/
+dist/
+.vite/
+.cache/
+.parcel-cache/
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+.prettiercache
 
-# env file
+# Test reports and coverage
+coverage/
+playwright-report/
+playwright/.cache/
+test-results/
+blob-report/
+
+# Local credentials and machine-specific overrides
 .env
+.env.*
+!.env.example
+/backend/src/main/resources/application-private.yml
+/backend/src/main/resources/application-private.yaml
+/backend/src/main/resources/application-private.properties
+/docker-compose.override.yml
+/docker-compose.override.yaml
+/compose.override.yml
+/compose.override.yaml
 
-# Editor/IDE
-# .idea/
-# .vscode/
+# Temporary formatter / editor backup files
+*.orig
+*.rej
+*.tmp
+*.bak

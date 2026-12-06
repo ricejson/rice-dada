@@ -1,0 +1,27 @@
+package com.rice.dada.service;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.rice.dada.model.dto.question.QuestionAddRequest;
+import com.rice.dada.model.dto.question.QuestionContentDTO;
+import com.rice.dada.model.entity.Question;
+import com.rice.dada.model.entity.User;
+import com.rice.dada.model.vo.QuestionVO;
+import java.util.List;
+
+/** 题目服务接口。 */
+public interface QuestionService {
+
+    List<QuestionContentDTO> getQuestionContent(Question question);
+
+    String toJsonString(Object value);
+
+    Question getQuestionByAppId(long appId);
+
+    QuestionVO getQuestionVOByAppId(long appId, User loginUser);
+
+    Page<Question> listQuestionByPage(long current, long pageSize);
+
+    QuestionVO saveQuestion(Long id, QuestionAddRequest questionRequest, User loginUser);
+
+    void deleteQuestion(long id, User loginUser);
+}

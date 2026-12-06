@@ -1,0 +1,17 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.idea/
+.vscode/
+.DS_Store
+.env
+.env.*
+!.env.example
+coverage/
+*.log
+*.log.*
+*.tsbuildinfo
+.cache/
+.vite/
+blob-report/
