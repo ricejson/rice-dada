@@ -34,6 +34,16 @@ export interface Question {
   userId: string;
   questionContent: Item[];
 }
+export interface QuestionGenerateRequest {
+  appId: string;
+  questionCount: number;
+  optionCount: number;
+}
+export interface GeneratedQuestion {
+  appId: string;
+  userId: string;
+  questionContent: Item[];
+}
 export interface Rule {
   id: string;
   appId: string;

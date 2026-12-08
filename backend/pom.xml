@@ -70,6 +70,13 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+
+        <!-- https://docs.bigmodel.cn/cn/guide/start/quick-start#java-sdk -->
+        <dependency>
+            <groupId>ai.z.openapi</groupId>
+            <artifactId>zai-sdk</artifactId>
+            <version>0.3.5</version>
+        </dependency>
     </dependencies>
 
     <build>

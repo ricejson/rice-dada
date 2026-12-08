@@ -10,10 +10,12 @@ import {
   Settings2,
   Trophy,
   ArrowUpRight,
+  Sparkles,
 } from "lucide-vue-next";
 import { api, failure, notify, reviewNames } from "../api";
 import type { App, Question, Item, Rule } from "../types";
 import Modal from "../components/Modal.vue";
+import QuestionGenerator from "../components/QuestionGenerator.vue";
 const route = useRoute(),
   router = useRouter(),
   id = computed(() => route.params.id as string | undefined),
@@ -44,6 +46,12 @@ const rule = reactive({
   resultScoreRange: 0,
 });
 const showRule = ref(false);
+const showGenerator = ref(false);
+function applyGeneratedQuestions(generatedItems: Item[], mode: "append" | "replace") {
+  items.value = mode === "append" ? [...items.value, ...generatedItems] : generatedItems;
+  showGenerator.value = false;
+  notify("生成题目已放入草稿，请补充分数或属性后保存");
+}
 async function load() {
   try {
     if (id.value) {
@@ -373,7 +381,17 @@ async function deleteApp() {
                   : "为每个选项设置属性，例如 I、E、N、S。"
               }}
             </p>
-            <p class="hint">AI 生成题目暂未实现，当前支持手动编写。每个应用最多 100 道题。</p>
+            <p class="hint">
+              可手动编写或使用 AI 生成，每个应用最多 100 道题。AI 根据已保存的应用信息出题。
+            </p>
+            <button
+              type="button"
+              :disabled="busy"
+              @click="showGenerator = true"
+            >
+              <Sparkles :size="16" />
+              AI 生成题目
+            </button>
           </div>
           <form @submit.prevent="saveQuestions">
             <section
@@ -562,6 +580,14 @@ async function deleteApp() {
       </section>
     </div>
   </template>
+  <QuestionGenerator
+    v-if="showGenerator && id"
+    :app-id="id"
+    :app-type="appType"
+    :existing-count="items.length"
+    @close="showGenerator = false"
+    @apply="applyGeneratedQuestions"
+  />
   <Modal
     v-if="showRule"
     @close="showRule = false"

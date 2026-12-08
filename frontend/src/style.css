@@ -1715,3 +1715,29 @@ td .text-button {
     padding: 8px 10px;
   }
 }
+
+.generation-preview {
+  margin-top: 28px;
+  border-top: 1px solid var(--border);
+  padding-top: 22px;
+}
+.generated-questions {
+  max-height: 320px;
+  overflow-y: auto;
+  padding-left: 24px;
+  overflow-wrap: anywhere;
+}
+.generated-questions li {
+  margin-bottom: 18px;
+  padding-left: 4px;
+  font-size: 13px;
+}
+.generated-questions p {
+  margin: 5px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.generation-preview .form-footer {
+  gap: 10px;
+  margin-top: 20px;
+}

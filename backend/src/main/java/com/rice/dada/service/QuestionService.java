@@ -3,6 +3,7 @@ package com.rice.dada.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.rice.dada.model.dto.question.QuestionAddRequest;
 import com.rice.dada.model.dto.question.QuestionContentDTO;
+import com.rice.dada.model.dto.question.QuestionGenerateRequest;
 import com.rice.dada.model.entity.Question;
 import com.rice.dada.model.entity.User;
 import com.rice.dada.model.vo.QuestionVO;
@@ -22,6 +23,8 @@ public interface QuestionService {
     Page<Question> listQuestionByPage(long current, long pageSize);
 
     QuestionVO saveQuestion(Long id, QuestionAddRequest questionRequest, User loginUser);
+
+    QuestionVO generateQuestion(QuestionGenerateRequest questionGenerateRequest, User loginUser) throws Exception;
 
     void deleteQuestion(long id, User loginUser);
 }

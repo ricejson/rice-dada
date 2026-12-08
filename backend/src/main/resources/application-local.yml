@@ -9,6 +9,10 @@ spring:
       mode: always
       schema-locations: classpath:schema.sql
 
+zhipu:
+  ai:
+    api-key: 8a403eff254041cdb85cbc1f39a18e46.Jo3njQhpUOYuKBDp
+
 rice:
   bootstrap-admin:
     account: ${ADMIN_ACCOUNT:admin}

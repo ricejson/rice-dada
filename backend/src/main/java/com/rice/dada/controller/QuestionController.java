@@ -65,8 +65,13 @@ public class QuestionController {
     }
 
     @PostMapping("/ai/generate")
-    public BaseResponse<QuestionVO> generateQuestion(HttpServletRequest request) {
-        userService.getLoginUser(request);
-        throw new BusinessException(50100, "AI 生成题目暂未实现，请手动创建题目");
+    public BaseResponse<QuestionVO> generateQuestion(@RequestBody QuestionGenerateRequest questionGenerateRequest,  HttpServletRequest request) {
+        User loginUser = userService.getLoginUser(request);
+        try {
+            QuestionVO questionVO = questionService.generateQuestion(questionGenerateRequest, loginUser);
+            return ResultUtils.success(questionVO);
+        } catch (Exception e) {
+            throw new BusinessException(50100, "AI 生成题目错误");
+        }
     }
 }
