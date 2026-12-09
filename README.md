@@ -126,6 +126,7 @@ jdbc:h2:file:/你的项目绝对路径/backend/data/rice-dada;MODE=MySQL;DATABAS
 | `/questions`                                       | POST 创建题目，GET 管理员题目列表                                    |
 | `/questions/{id}`                                  | PUT 编辑，DELETE 删除                                                |
 | `/questions/ai/generate`                           | POST，根据应用信息生成题目，不直接保存                               |
+| `/questions/ai/generate/sse`                       | POST，Server-Sent Events 逐题生成                                   |
 | `/scoring-results/by-app/{appId}`                  | GET 创建者/管理员评分规则                                            |
 | `/scoring-results`                                 | POST 创建，GET 管理员规则列表                                        |
 | `/scoring-results/{id}`                            | PUT 编辑，DELETE 删除                                                |
@@ -136,7 +137,7 @@ jdbc:h2:file:/你的项目绝对路径/backend/data/rice-dada;MODE=MySQL;DATABAS
 
 ## AI 生成题目
 
-先保存应用名称、描述及类型，在编辑应用的「题目管理」中点击「AI 生成题目」。每次可生成 1–20 道题、每题 2–26 个选项；前端调用 `POST /api/questions/ai/generate`，发送 `appId`、`questionCount`、`optionCount`。
+先保存应用名称、描述及类型，在编辑应用的「题目管理」中点击「AI 生成题目」。每次可生成 1–20 道题、每题 2–26 个选项；前端调用 `POST /api/questions/ai/generate/sse`，发送 `appId`、`questionCount`、`optionCount`，读取 SSE `data:` 事件并逐题预览。
 
 生成后先预览，确认再追加或替换当前草稿。取消、请求失败或返回格式异常时保留原题目。追加后的应用题数不能超过 100。生成和应用草稿不会直接写数据库，点击「保存题目」才会调用原有创建/更新接口。
 
