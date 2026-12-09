@@ -4,6 +4,7 @@ import static com.rice.dada.exception.BusinessException.require;
 
 import ai.z.openapi.service.model.ChatMessage;
 import ai.z.openapi.service.model.ChatMessageRole;
+import ai.z.openapi.service.model.ModelData;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -22,6 +23,7 @@ import com.rice.dada.model.entity.Question;
 import com.rice.dada.model.entity.User;
 import com.rice.dada.model.vo.QuestionVO;
 import com.rice.dada.service.*;
+import io.reactivex.rxjava3.core.Flowable;
 import jakarta.annotation.Resource;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
@@ -217,6 +219,22 @@ public class QuestionServiceImpl implements QuestionService {
         questionVO.setUserId(loginUser.getId());
         questionVO.setAppId(questionGenerateRequest.getAppId());
         return questionVO;
+    }
+
+    @Override
+    public Flowable<ModelData> generateQuestionSSE(QuestionGenerateRequest questionGenerateRequest, User loginUser) throws Exception {
+        App app = appService.getAppById(questionGenerateRequest.getAppId(), loginUser);
+        // 系统消息
+        ChatMessage systemMessage = ChatMessage.builder()
+            .role(ChatMessageRole.SYSTEM.value())
+            .content(SYSTEM_PROMPT)
+            .build();
+        // 用户消息
+        ChatMessage userMessage = ChatMessage.builder()
+            .role(ChatMessageRole.USER.value())
+            .content(buildUserPrompt(app, questionGenerateRequest))
+            .build();
+        return aiManager.stream(List.of(systemMessage, userMessage));
     }
 
     private String buildUserPrompt(App app, QuestionGenerateRequest questionGenerateRequest) {
