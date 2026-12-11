@@ -202,7 +202,7 @@ for (const appType of [0, 1]) {
       await expect(page.getByText("生成完成，共收到 1 道题。", { exact: true })).toBeVisible({
         timeout: 180000,
       });
-      const body = await response.text();
+      const body = new TextDecoder("utf-8").decode(await response.body());
       const data = body
         .split(/\r?\n/)
         .filter((line) => line.startsWith("data:"))

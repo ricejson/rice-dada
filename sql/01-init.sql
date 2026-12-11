@@ -83,3 +83,41 @@ create table if not exists `user_answer` (
     index idx_user_answer_app_id (app_id),
     index idx_user_answer_user_id (user_id)
 );
+
+create table if not exists `user_answer_0` (
+                                             id bigint auto_increment primary key,
+                                             app_id bigint not null,
+                                             app_type tinyint not null default 0,
+                                             scoring_strategy tinyint not null default 0,
+                                             choices text not null,
+                                             result_id bigint,
+                                             result_name varchar(128) not null,
+    result_desc text,
+    result_picture varchar(1024),
+    result_score int,
+    user_id bigint not null,
+    create_time datetime not null default CURRENT_TIMESTAMP,
+    update_time datetime not null default CURRENT_TIMESTAMP on update CURRENT_TIMESTAMP,
+    is_delete tinyint not null default 0,
+    index idx_user_answer_app_id (app_id),
+    index idx_user_answer_user_id (user_id)
+    );
+
+create table if not exists `user_answer_1` (
+                                               id bigint auto_increment primary key,
+                                               app_id bigint not null,
+                                               app_type tinyint not null default 0,
+                                               scoring_strategy tinyint not null default 0,
+                                               choices text not null,
+                                               result_id bigint,
+                                               result_name varchar(128) not null,
+    result_desc text,
+    result_picture varchar(1024),
+    result_score int,
+    user_id bigint not null,
+    create_time datetime not null default CURRENT_TIMESTAMP,
+    update_time datetime not null default CURRENT_TIMESTAMP on update CURRENT_TIMESTAMP,
+    is_delete tinyint not null default 0,
+    index idx_user_answer_app_id (app_id),
+    index idx_user_answer_user_id (user_id)
+    );

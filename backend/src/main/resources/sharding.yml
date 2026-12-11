@@ -1,0 +1,42 @@
+dataSources:
+  ds_0:
+    dataSourceClassName: com.zaxxer.hikari.HikariDataSource
+    driverClassName: com.mysql.cj.jdbc.Driver
+    jdbcUrl: jdbc:mysql://127.0.0.1:3306/rice_dada?serverTimezone=Asia/Shanghai
+    username: root
+    password: QWEzxc123456
+
+rules:
+  # 不分表的业务表
+  - !SINGLE
+    tables:
+      - ds_0.user
+      - ds_0.app
+      - ds_0.question
+      - ds_0.scoring_result
+
+  # user_answer 按 app_id % 2 分表
+  - !SHARDING
+    tables:
+      user_answer:
+        actualDataNodes: ds_0.user_answer_$->{0..1}
+        tableStrategy:
+          standard:
+            shardingColumn: app_id
+            shardingAlgorithmName: answer_inline
+        keyGenerateStrategy:
+          column: id
+          keyGeneratorName: answer_id
+
+    shardingAlgorithms:
+      answer_inline:
+        type: INLINE
+        props:
+          algorithm-expression: user_answer_$->{app_id % 2}
+
+    keyGenerators:
+      answer_id:
+        type: SNOWFLAKE
+
+props:
+  sql-show: true
