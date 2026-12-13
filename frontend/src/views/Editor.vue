@@ -71,6 +71,10 @@ async function load() {
 }
 onMounted(load);
 async function saveApp() {
+  if (form.scoringStrategy === 1 && form.appType !== 1) {
+    notify("AI 测评仅支持测评类应用，请修改应用类型或选择自定义评分", true);
+    return;
+  }
   busy.value = true;
   try {
     const a = await api<App>(
@@ -354,7 +358,12 @@ async function deleteApp() {
               评分策略
               <select v-model.number="form.scoringStrategy">
                 <option :value="0">自定义评分</option>
-                <option :value="1">AI 评分（暂未实现）</option>
+                <option
+                  :value="1"
+                  :disabled="form.appType !== 1"
+                >
+                  AI 测评（仅测评类）
+                </option>
               </select>
             </label>
           </div>
@@ -541,7 +550,7 @@ async function deleteApp() {
             v-if="form.scoringStrategy === 1"
             class="hint"
           >
-            AI 评分暂未实现。以下规则仅用于自定义评分。
+            AI 测评根据题目与答案生成结果，无需配置自定义评分规则。当前题目保存仍需填写选项属性。
           </p>
           <div
             v-if="!rules.length"

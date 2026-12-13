@@ -291,7 +291,13 @@ const tones = ["lavender", "peach", "mint", "blue"];
               v-else
               class="muted"
             >
-              {{ app.scoringStrategy === 1 ? "AI 评分 · 暂未开放" : "自定义评分" }}
+              {{
+                app.scoringStrategy === 1
+                  ? app.appType === 1
+                    ? "AI 测评"
+                    : "AI 得分 · 暂未支持"
+                  : "自定义评分"
+              }}
             </span>
           </div>
           <h3>

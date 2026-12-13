@@ -12,6 +12,7 @@ import com.rice.dada.model.entity.*;
 import com.rice.dada.model.vo.QuestionVO;
 import com.rice.dada.service.*;
 import io.reactivex.rxjava3.core.Flowable;
+import io.reactivex.rxjava3.core.Scheduler;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -24,8 +25,6 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** 题目接口。 */
@@ -38,6 +37,9 @@ public class QuestionController {
 
     @Resource
     private UserService userService;
+
+    @Resource
+    private Scheduler adminScheduler;
 
     @Resource
     private ObjectMapper objectMapper;
@@ -98,7 +100,7 @@ public class QuestionController {
      * @return
      */
     @PostMapping("/ai/generate/sse")
-    public SseEmitter generateQuestionSSE(@RequestBody QuestionGenerateRequest questionGenerateRequest, HttpServletRequest request) {
+    public SseEmitter generateQuestionSSE(@RequestBody QuestionGenerateRequest questionGenerateRequest,  HttpServletRequest request) {
         User loginUser = userService.getLoginUser(request);
         try {
             SseEmitter sseEmitter = new SseEmitter();
@@ -109,7 +111,12 @@ public class QuestionController {
             AtomicInteger leftParentThesisCount = new AtomicInteger(0);
             // 当前题目
             StringBuilder builder = new StringBuilder();
-            flowable.observeOn(Schedulers.io())
+            // 线程池隔离
+            Scheduler scheduler = Schedulers.io();
+            if (userService.isAdmin(loginUser)) {
+                scheduler = adminScheduler;
+            }
+            flowable.observeOn(scheduler)
                 .filter(data -> data != null
                     && data.getChoices() != null
                     && !data.getChoices().isEmpty()

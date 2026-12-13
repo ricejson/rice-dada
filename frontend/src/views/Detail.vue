@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ArrowLeft, Share2, Pencil, Check, ArrowRight, Shapes } from "lucide-vue-next";
-import { api, state, failure, notify, reviewNames } from "../api";
+import { api, state, notify, reviewNames } from "../api";
 import type { App, Question, Answer } from "../types";
 const route = useRoute(),
   router = useRouter(),
@@ -16,6 +16,8 @@ const route = useRoute(),
 const canEdit = computed(
   () => state.user && (state.user.userRole === "admin" || state.user.id === app.value?.userId),
 );
+const submitError = ref("");
+const aiAssessment = computed(() => app.value?.appType === 1 && app.value?.scoringStrategy === 1);
 const answered = computed(() => choices.value.filter(Boolean).length);
 async function load() {
   try {
@@ -43,6 +45,8 @@ async function start() {
   started.value = true;
 }
 async function submit() {
+  if (busy.value) return;
+  submitError.value = "";
   busy.value = true;
   try {
     result.value = await api<Answer>("/answers", "POST", {
@@ -51,7 +55,7 @@ async function submit() {
     });
     notify("答题完成，已保存你的结果");
   } catch (e) {
-    failure(e);
+    submitError.value = e instanceof Error ? e.message : "提交失败，请重试";
   } finally {
     busy.value = false;
   }
@@ -101,7 +105,13 @@ async function submit() {
         </p>
         <span class="muted">
           {{ question?.questionContent.length || 0 }} 道题 ·
-          {{ app.scoringStrategy === 1 ? "AI 评分（暂未实现）" : "自定义评分" }}
+          {{
+            app.scoringStrategy === 1
+              ? aiAssessment
+                ? "AI 测评"
+                : "AI 得分 · 暂未支持"
+              : "自定义评分"
+          }}
         </span>
       </div>
       <div class="detail-actions">
@@ -130,7 +140,7 @@ async function submit() {
       <span class="eyebrow">YOUR RESULT</span>
       <h2>{{ result.resultName }}</h2>
       <strong
-        v-if="result.resultScore !== null"
+        v-if="result.resultScore != null"
         class="score"
       >
         {{ result.resultScore }}
@@ -142,7 +152,7 @@ async function submit() {
         alt="测评结果图片"
         class="result-image"
       />
-      <p>{{ result.resultDesc }}</p>
+      <p class="preserve">{{ result.resultDesc }}</p>
       <div class="inline-actions">
         <RouterLink
           to="/records"
@@ -169,10 +179,10 @@ async function submit() {
       <h2>准备好，开始探索了吗？</h2>
       <p class="muted">选择最适合你的答案，完成后即可查看结果。</p>
       <p
-        v-if="app.scoringStrategy === 1"
+        v-if="app.scoringStrategy === 1 && !aiAssessment"
         class="inline-error"
       >
-        此应用使用 AI 评分，当前版本暂不支持作答。
+        AI 得分类暂未支持，请选择 AI 测评或自定义评分应用。
       </p>
       <p
         v-else-if="app.reviewStatus !== 1"
@@ -196,6 +206,7 @@ async function submit() {
       </button>
     </section>
     <form
+      :aria-busy="busy"
       v-else
       @submit.prevent="submit"
     >
@@ -225,6 +236,7 @@ async function submit() {
             :name="`q-${i}`"
             :value="option.key"
             required
+            :disabled="busy"
           />
           <span class="option-key">{{ option.key }}</span>
           {{ option.value }}
@@ -234,13 +246,31 @@ async function submit() {
           />
         </label>
       </section>
+      <p
+        v-if="submitError"
+        class="inline-error"
+        role="alert"
+      >
+        {{ submitError }}，答案已保留，可重新提交。
+      </p>
+      <p
+        v-if="busy && aiAssessment"
+        class="hint"
+        role="status"
+      >
+        AI 正在分析你的答案，请稍候，勿重复提交。
+      </p>
       <div class="submit-bar">
-        <span class="muted">你的答案，只属于你。</span>
+        <span class="muted">
+          {{
+            aiAssessment ? "由 AI 根据你的回答生成个性化测评，仅供参考。" : "你的答案，只属于你。"
+          }}
+        </span>
         <button
           class="primary"
           :disabled="busy || answered !== question?.questionContent.length"
         >
-          {{ busy ? "正在提交…" : "提交答案，查看结果" }}
+          {{ busy ? (aiAssessment ? "AI 分析中…" : "正在提交…") : "提交答案，查看结果" }}
           <ArrowRight :size="17" />
         </button>
       </div>
