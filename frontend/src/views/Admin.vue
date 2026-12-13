@@ -487,7 +487,7 @@ onMounted(() => load());
     <span class="eyebrow">ANSWER #{{ answerDetail.id }}</span>
     <h2>{{ answerDetail.resultName }}</h2>
     <p
-      v-if="answerDetail.resultScore !== null"
+      v-if="answerDetail.resultScore != null"
       class="score"
     >
       {{ answerDetail.resultScore }}

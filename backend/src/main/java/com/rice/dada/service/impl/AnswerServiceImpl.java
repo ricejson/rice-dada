@@ -43,7 +43,11 @@ public class AnswerServiceImpl implements AnswerService {
         Long appId = userAnswerAddRequest.getAppId();
         App app = appService.getAppById(appId, loginUser);
         require(app.getReviewStatus() == 1, 40300, "应用尚未通过审核");
-        require(app.getScoringStrategy() == 0, 50100, "AI 评分暂未实现，请选择自定义评分应用");
+        boolean custom = Integer.valueOf(0).equals(app.getScoringStrategy());
+        boolean aiTest = Integer.valueOf(1).equals(app.getAppType())
+            && Integer.valueOf(1).equals(app.getScoringStrategy());
+        require(custom || aiTest, 50100,
+            "当前仅支持自定义评分和 AI 测评评分，暂不支持 AI 得分评分");
         Question question = questionService.getQuestionByAppId(appId);
         require(question != null, 40000, "应用尚未配置题目");
         List<String> choiceList = userAnswerAddRequest.getChoices();
